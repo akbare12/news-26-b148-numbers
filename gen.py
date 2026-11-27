@@ -198,11 +198,13 @@ ALSO = [
     ("[C]", "UKMTO: blast near tanker 50nm west of Dubai, crew safe"),
     ("[CL]", "Saudi defences down 2 missiles headed for Riyadh — 25 Nov"),
     ("[CL]", "Ras Tanura refinery claimed hit; 4 drones downed — 25 Nov"),
-    ("[CL]", "Shenzhou-24 docks at Tiangong; first Pakistani astronaut — 25 Nov"),
-    ("[CL]", "Cartagena hostages freed, 76 people — 25 Nov"),
-    ("[CL]", "Australia–Solomon pact signed — 25 Nov"),
-    ("[CL]", "UK energy cap up 26% announced — 25 Nov"),
-    ("[CL]", "Huawei guilty on 10 of 12 counts — 24 Nov"),
+    # 5 replacements below: verified real 26 Nov stories (loop b148, 27 Nov);
+    # the five banned-date items they replace live ONLY in DATE CHECK now.
+    ("[C]", "De Cos picked as next ECB president"),
+    ("[C]", "Guinea-Bissau junta delays vote to 2028"),
+    ("[C]", "NATO sends AWACS to watch Polish airspace"),
+    ("[C]", "Diesel tanker sinks off Ibiza, 1 dead"),
+    ("[C]", "Bank of Korea raises rates to 3.25%"),
     ("[C]", "Kharkiv strike kills couple, 37 and 38, in flat"),
     ("[C]", "Kryvyi Rih strikes wound 18"),
     ("[C]", "Savasleyka airbase: 5 aircraft damaged"),
@@ -247,8 +249,8 @@ LAND_POLYS = [
 ]
 
 DATE_CHECK = [
-    "DATE CHECK — NOT 26 NOV: COP31 fails (22 Nov) · Trump tariffs announced (25 Nov) · Shenzhou-24 launch (25 Nov) · Cairo tanker blast, 31 dead (25 Nov)",
-    "Cartagena hostages freed (25 Nov) · UK energy cap +26% (25 Nov) · Huawei guilty verdict (24 Nov)",
+    "DATE CHECK — NOT 26 NOV: COP31 failed (22 Nov) · Shenzhou-24 launch (25 Nov) · Cairo tanker, 31 killed (25 Nov)",
+    "Cartagena hostages freed (25 Nov) · Australia-Solomon pact (25 Nov) · UK energy +26% (25 Nov) · Huawei convicted (24 Nov)",
 ]
 REGIONS = "REGIONS: North America · Middle East · Europe · Asia · Southeast Asia · East Asia · South Asia · Africa · Oceania · South America"
 
@@ -485,6 +487,17 @@ def main():
     also_text = " ".join(t + " " + s for t, s in ALSO)
     for banned in ["60 mph", "$93.8", "2M", "14 partners", "20% China", "+1.6%"]:
         assert banned not in also_text, "hero stat repeated in ALSO: %s" % banned
+    # banned-date stories must NEVER appear as ALSO stories (DATE CHECK only)
+    for banned in ["Shenzhou", "Cartagena", "Australia", "energy cap", "Huawei"]:
+        assert banned not in also_text, "banned phrase in ALSO: %s" % banned
+    # DATE CHECK must hold exactly the seven banned-date items, nothing else
+    _dc = " ".join(DATE_CHECK)
+    for _p in ["COP31 failed (22 Nov)", "Shenzhou-24 launch (25 Nov)",
+               "Cairo tanker, 31 killed (25 Nov)", "Cartagena hostages freed (25 Nov)",
+               "Australia-Solomon pact (25 Nov)", "UK energy +26% (25 Nov)",
+               "Huawei convicted (24 Nov)"]:
+        assert _p in _dc, "DATE CHECK missing: %s" % _p
+    assert "tariffs announced" not in _dc, "tariffs announced in DATE CHECK"
     assert "186" not in full and "161" not in full and "720" not in full, "stale 22 Nov numbers present"
     assert "Bangchak" not in full, "Bangchak word present"
     assert "third senior Hamas official" not in full.lower(), "banned phrase present"
